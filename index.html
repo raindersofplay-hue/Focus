@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="description" content="FOCUS — A quiet place to watch the YouTube video you choose." />
+  <title>FOCUS — Just Watch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0d12'/%3E%3Cpath d='M38 25v50l40-25z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="FOCUS home"><span class="brand-mark">▶</span> FOCUS<span class="dot">.</span></a>
+      <span class="tagline">JUST WATCH. NOTHING ELSE.</span>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">YOUR QUIET CORNER</p>
+      <h1 id="title">One video.<br /><span>No distractions.</span></h1>
+      <p class="intro">Paste a YouTube link. Press play. Stay focused.</p>
+
+      <form id="video-form" class="link-form" novalidate>
+        <label class="sr-only" for="youtube-url">YouTube video link</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.9 2.9 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.9 2.9 0 0 0-2 2A30 30 0 0 0 2 12a30 30 0 0 0 .4 4.8 2.9 2.9 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.9 2.9 0 0 0 2-2A30 30 0 0 0 22 12a30 30 0 0 0-.4-4.8ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg>
+          <input id="youtube-url" type="url" inputmode="url" placeholder="Paste YouTube link here..." autocomplete="off" spellcheck="false" />
+          <button type="submit">WATCH <span aria-hidden="true">↗</span></button>
+        </div>
+        <p id="message" class="message" role="status" aria-live="polite">Works with youtube.com and youtu.be links.</p>
+      </form>
+    </section>
+
+    <section id="player-section" class="player-section" aria-label="Video player">
+      <div id="empty-state" class="empty-state">
+        <div class="play-outline">▶</div>
+        <p>Your video will appear here</p>
+      </div>
+      <div id="player-frame" class="player-frame" hidden>
+        <iframe id="youtube-player" title="YouTube video player" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </section>
+
+    <footer><span>FOCUS<span class="dot">.</span></span><span>Less scrolling. More watching.</span></footer>
+  </main>
+</body>
+</html>
