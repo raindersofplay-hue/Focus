@@ -1,6 +1,6 @@
 # FOCUS
 
-A tiny, static YouTube video viewer. No account, database, API key, framework, build step, or backend required.
+A tiny, static YouTube video viewer. No framework or build step. Sending videos between devices uses a free Firebase Realtime Database: put its URL in `DB_URL` at the top of `app.js`.
 
 ## Run it
 

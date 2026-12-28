@@ -1,3 +1,6 @@
+// Paste your Firebase Realtime Database URL between the quotes (no slash at the end).
+const DB_URL = '';
+
 const form = document.querySelector('#video-form');
 const input = document.querySelector('#youtube-url');
 const message = document.querySelector('#message');
@@ -22,24 +25,118 @@ function getVideoId(raw) {
   return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
 }
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const videoId = getVideoId(input.value);
-  if (!videoId) {
-    message.textContent = 'Please enter a valid YouTube video link.';
-    message.classList.add('error');
-    input.focus();
-    return;
-  }
-  message.textContent = 'Enjoy your video.';
-  message.classList.remove('error');
-  player.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&playsinline=1`;
+const sendBtn = document.querySelector('#send');
+const codeForm = document.querySelector('#code-form');
+const codeInput = document.querySelector('#code');
+const list = document.querySelector('#list');
+const listStatus = document.querySelector('#list-status');
+let code = '';
+let stream;
+try { code = localStorage.getItem('focus-code') || ''; } catch {}
+
+function say(text, isError) {
+  message.textContent = text;
+  message.classList.toggle('error', Boolean(isError));
+}
+
+function readLink() {
+  const id = getVideoId(input.value);
+  if (!id) { say('Please enter a valid YouTube video link.', true); input.focus(); }
+  return id;
+}
+
+function play(id) {
+  player.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;
   emptyState.hidden = true;
   playerFrame.hidden = false;
   document.querySelector('#player-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+const dbPath = (id) => `${DB_URL}/rooms/${code}${id ? '/' + id : ''}.json`;
+
+async function request(id, options) {
+  const res = await fetch(dbPath(id), options);
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+function button(className, text, onClick) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = className;
+  el.textContent = text;
+  el.onclick = onClick;
+  return el;
+}
+
+function card(id) {
+  const item = document.createElement('li');
+  const thumb = button('thumb', '', () => play(id));
+  thumb.setAttribute('aria-label', 'Play video');
+  const img = document.createElement('img');
+  img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  img.alt = '';
+  thumb.append(img);
+  item.append(thumb, button('remove', 'Remove', async () => {
+    try { await request(id, { method: 'DELETE' }); load(); }
+    catch { listStatus.textContent = 'Could not remove the video.'; }
+  }));
+  return item;
+}
+
+async function load() {
+  try {
+    const data = await request();
+    const ids = Object.entries(data || {}).sort((a, b) => b[1] - a[1])
+      .map(([id]) => id).filter((id) => /^[\w-]{11}$/.test(id));
+    list.replaceChildren(...ids.map(card));
+    listStatus.textContent = ids.length ? '' : 'No videos yet. Send one from your phone.';
+  } catch {
+    listStatus.textContent = 'Could not load videos. Check the database URL and rules.';
+  }
+}
+
+function connect() {
+  if (stream) stream.close();
+  list.replaceChildren();
+  if (!DB_URL) { listStatus.textContent = 'Setup needed: add your database URL in app.js.'; return; }
+  if (!code) { listStatus.textContent = 'Save the same code on all your devices.'; return; }
+  listStatus.textContent = 'Loading…';
+  stream = new EventSource(dbPath());
+  stream.addEventListener('put', load);
+  stream.addEventListener('patch', load);
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const id = readLink();
+  if (!id) return;
+  say('Enjoy your video.');
+  play(id);
 });
 
-input.addEventListener('input', () => {
-  message.classList.remove('error');
-  message.textContent = 'Works with youtube.com and youtu.be links.';
+sendBtn.addEventListener('click', async () => {
+  const id = readLink();
+  if (!id) return;
+  if (!DB_URL || !code) { say(DB_URL ? 'Save a device code below first.' : 'Setup needed: add your database URL in app.js.', true); return; }
+  try {
+    await request(id, { method: 'PUT', body: JSON.stringify(Date.now()) });
+    input.value = '';
+    say('Sent to your devices.');
+  } catch {
+    say('Could not send. Check your connection and database rules.', true);
+  }
 });
+
+codeForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const value = codeInput.value.trim();
+  if (!/^[\w-]{8,40}$/.test(value)) { listStatus.textContent = 'Use 8 to 40 English letters, numbers, - or _.'; return; }
+  code = value;
+  try { localStorage.setItem('focus-code', code); } catch {}
+  connect();
+});
+
+input.addEventListener('input', () => say('Works with youtube.com and youtu.be links.'));
+codeInput.value = code;
+connect();

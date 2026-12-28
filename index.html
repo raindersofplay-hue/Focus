@@ -29,6 +29,7 @@
           <input id="youtube-url" type="url" inputmode="url" placeholder="Paste YouTube link here..." autocomplete="off" spellcheck="false" />
           <button type="submit">WATCH <span aria-hidden="true">↗</span></button>
         </div>
+        <button type="button" id="send" class="send">📲 SEND TO MY DEVICES</button>
         <p id="message" class="message" role="status" aria-live="polite">Works with youtube.com and youtu.be links.</p>
       </form>
     </section>
@@ -41,6 +42,17 @@
       <div id="player-frame" class="player-frame" hidden>
         <iframe id="youtube-player" title="YouTube video player" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
+    </section>
+
+    <section class="sent" aria-labelledby="sent-title">
+      <h2 id="sent-title">Sent videos</h2>
+      <form id="code-form" class="code-form">
+        <label class="sr-only" for="code">Device code</label>
+        <input id="code" placeholder="Device code (8+ characters)" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button type="submit">SAVE CODE</button>
+      </form>
+      <p id="list-status" class="message" role="status"></p>
+      <ul id="list"></ul>
     </section>
 
     <footer><span>FOCUS<span class="dot">.</span></span><span>Less scrolling. More watching.</span></footer>
