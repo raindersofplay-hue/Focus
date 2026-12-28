@@ -7,6 +7,8 @@
   <meta name="description" content="FOCUS — A quiet place to watch the YouTube video you choose." />
   <title>FOCUS — Just Watch</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0d12'/%3E%3Cpath d='M38 25v50l40-25z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="stylesheet" href="style.css" />
   <script src="app.js" defer></script>
 </head>
@@ -29,7 +31,7 @@
           <input id="youtube-url" type="url" inputmode="url" placeholder="Paste YouTube link here..." autocomplete="off" spellcheck="false" />
           <button type="submit">WATCH <span aria-hidden="true">↗</span></button>
         </div>
-        <button type="button" id="send" class="send">📲 SEND TO MY DEVICES</button>
+        <button type="button" id="send" class="send"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFcUlEQVR42u2bW4gcVRCGvz7dq4m4CSZ5ia5KDHEVAqJRlKhZffECohgjJl6iRgwaUNQgCgoGISASDagPIlHxJQTvqIgoKyrrBQMaEu8QFHyQrNdAXLPudLcPU0XKpntuPd27M50DzUzP7pw+9Z+qv/6q7vEOTExR5eGo+DgMwAxem1dVANTwGPCrCEAsrz4QFg2Cm2E77wFDwGfA18ClBgSv3wHwZfcvB84GhoG3gXsEhELWO1M5IAIm5fUx4FlgQM79fgdA16VuXwPWAe8Dx4s3BFXRAZ4YWwPOBT4FzpfzoBu80CtCKJCdPw4YBW4VELy8NvSSEvSFAwLgGWCrkGYuXug1KazrDYG7JEssyMMLvVgLeLLjNeAS4BPgdMMLlSmGlByXAB8B18h5W6LJTfMuBubwO1B8gXDA0cAOYJOEQ8t1hCsxdgPjorEstGaOSflssoO5db6HgBeBwVZ5wSuwI+SZgiZO/G0hsAhYDJwAHAvMB+YCJwEny3fazfPKA7uA1cD3JlRKA8DJwkPz2SIRMCuAZWL4YEHAKwi/A2slU2gKjYsEQMMpktchYCVwJXAOMCul7A0zKsK8oWnL6I3A42buqNsA6ILVmLOADWL8nMSiYuMhRXd8IrMxzwG3A/+asOwKAHay04AHgFXGOCtXS2lxZXhZAIwB1wI/W17I42qqz+cAW4DPgatN/McmvU2H8cli6jwRTf8rplyHk6oSu1AM3wgcYbxhOo1utFlDiWKqbQ/wTDzfL5MNy2SlNDG7WExtAVw7HODMBNuAGxNE0yvDVpAvtQqAGj8beIV6s3KqW02JaRihrjtow+2PBF4HLhLjB3q0iApN9toQtGC85vjtfWC8sv+4pMRR1wJxhKKkVvaJ8TuB5ULggWtifA24Hri7h42PDXlvBy4A9qo+yCJBLTEXA18CR5UkX4uKd4AHgc0JUs8kQU8A2CbNhrAHu0fq8vup31d41WiByCqkrLhfD4x02mtr4pJxynvrfa5Lxn8rrbI9WX2BZAioi8+XL8/LKXTiRB1etES2IudNEWt/NmqKBCnoq8xd0MHuW4N9UzfY8Y80K8bl+EOOg+KuZwJXyDztAK//7wOPAvclyLxpR0iJbwj4ThoYrRJfZJjWjl/F/XYBu4EfpBz9TQxOGzcBz7cJvpLdQeA24IWUBg3NPMDJRe8Q1m9lAbb6U+/ZCbxL/WbmbnHBLKK1h7rpYIfx/hOwhvqzBQHpvchMAPQu7DzglhYqu8gYjnjMDqkTvmpAanHKkTQm6qDZ8YEou19o0gTNAkDjZLWA0Gj37d/GgCeANzjUzta4j01oRF0mu8h4zdPitbVm8d4IAK2O1pHdjlaSCag/vrIJeDkxlxpbK5DpQ5PP7wSeSulLtgWA5v1lwBkJ106roDYDjwibe0ZVFWl00vv2ATcA76WJm3YB0N1eZbggSLnoXmHosYRgCiln2GJmjdXzeSZ1RuZeliJ6aoZklovxClpZhjcsZvJOrrl/GDiVQ317a/xbwMUiWnzT/yvS4GTnxkkxcx0wYVJ27qGuPmKMC0x6+RC4ivoNBVfSruv1p6QFtx+4GXgtb7w3AmBFgu19ERZqvF+iy++T680GvpHUvKdbLp8mhQdEsZ2SMHIE+LioCzdQhwFwL3CMZJy/ilyDd2BiaokAMMuEwFbqT2iWaXwjnoqKjLelYrzm+nHg4RJjvplAi4pGd6lhfQ94UtzOFcz2zXJ+rYzrO0l/SMPzb+rP5XpFIz9ThgNONO9HpaKqFAALzfk7dOcJjZ4CYK5pHnyRUaf3NQADRgX+2Eobqd8AWCt6f72kQFclD/Cq/svRINH8CKsIQFhlDzj809nDAFR8/Aei6adDyVsd4gAAAABJRU5ErkJggg==" alt="" width="16" height="16" style="vertical-align:-3px;margin-right:8px">SEND TO MY DEVICES</button>
         <p id="message" class="message" role="status" aria-live="polite">Works with youtube.com and youtu.be links.</p>
       </form>
     </section>
