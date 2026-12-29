@@ -78,33 +78,52 @@ function card(id) {
   img.alt = '';
   thumb.append(img);
   item.append(thumb, button('remove', 'Remove', async () => {
-    try { await request(id, { method: 'DELETE' }); load(); }
-    catch { listStatus.textContent = 'Could not remove the video.'; }
+    const old = videos[id];
+    setVideo(id); // يختفي فوراً
+    try { await request(id, { method: 'DELETE' }); }
+    catch { setVideo(id, old); listStatus.textContent = 'Could not remove the video.'; }
   }));
   return item;
 }
 
-async function load() {
-  try {
-    const data = await request();
-    const ids = Object.entries(data || {}).sort((a, b) => b[1] - a[1])
-      .map(([id]) => id).filter((id) => /^[\w-]{11}$/.test(id));
-    list.replaceChildren(...ids.map(card));
-    listStatus.textContent = ids.length ? '' : 'No videos yet. Send one from your phone.';
-  } catch {
-    listStatus.textContent = 'Could not load videos. Check the database URL and rules.';
-  }
+let videos = {};
+
+function render() {
+  const ids = Object.entries(videos).sort((a, b) => b[1] - a[1])
+    .map(([id]) => id).filter((id) => /^[\w-]{11}$/.test(id));
+  list.replaceChildren(...ids.map(card));
+  listStatus.textContent = ids.length ? '' : 'No videos yet. Send one from your phone.';
+}
+
+function setVideo(id, value) {
+  if (value === undefined || value === null) delete videos[id];
+  else videos[id] = value;
+  render();
+}
+
+// يستعمل البيانات القادمة مع الحدث مباشرة، دون طلب ثانٍ
+function onChange(event) {
+  const { path, data } = JSON.parse(event.data);
+  const id = path.slice(1);
+  if (id) return setVideo(id, data);
+  if (event.type === 'patch') Object.entries(data).forEach(([key, value]) => setVideo(key, value));
+  else videos = data || {};
+  render();
 }
 
 function connect() {
   if (stream) stream.close();
+  videos = {};
   list.replaceChildren();
   if (!DB_URL) { listStatus.textContent = 'Setup needed: add your database URL in app.js.'; return; }
   if (!code) { listStatus.textContent = 'Save the same code on all your devices.'; return; }
   listStatus.textContent = 'Loading…';
   stream = new EventSource(dbPath());
-  stream.addEventListener('put', load);
-  stream.addEventListener('patch', load);
+  stream.addEventListener('put', onChange);
+  stream.addEventListener('patch', onChange);
+  stream.onerror = () => {
+    if (stream.readyState === EventSource.CLOSED) listStatus.textContent = 'Could not load videos. Check the database URL and rules.';
+  };
 }
 
 form.addEventListener('submit', (event) => {
@@ -119,11 +138,16 @@ sendBtn.addEventListener('click', async () => {
   const id = readLink();
   if (!id) return;
   if (!DB_URL || !code) { say(DB_URL ? 'Save a device code below first.' : 'Setup needed: add your database URL in app.js.', true); return; }
+  const old = videos[id];
+  input.value = '';
+  say('Sending…');
+  setVideo(id, Date.now()); // يظهر فوراً
   try {
     await request(id, { method: 'PUT', body: JSON.stringify(Date.now()) });
-    input.value = '';
     say('Sent to your devices.');
   } catch {
+    setVideo(id, old);
+    input.value = `https://youtu.be/${id}`;
     say('Could not send. Check your connection and database rules.', true);
   }
 });
