@@ -46,7 +46,7 @@ function readLink() {
 }
 
 function play(id) {
-  player.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;
+  player.src = `https://www.youtube.com/embed/${id}?rel=0&playsinline=1&autoplay=1`;
   emptyState.hidden = true;
   playerFrame.hidden = false;
   document.querySelector('#player-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -175,3 +175,6 @@ if (sharedId) {
   sendBtn.click();
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// علامة ✓ أعلى الصفحة: تعني أن هذا التحديث وصل
+document.querySelector('.tagline').textContent += ' ✓';
