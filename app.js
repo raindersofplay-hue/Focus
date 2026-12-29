@@ -177,7 +177,7 @@ if (sharedId) {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ===== تبويب الملفات: من الهاتف إلى الحاسوب بنفس رمز الجهاز =====
-const MAX_MB = 20;
+const MAX_MB = 30;
 const CHUNK = 768 * 1024; // الملف يُرسل على أجزاء
 const filesUrl = (rest = '') => `${DB_URL}/rooms/${code}-files${rest}.json`;
 const chunkUrl = (rest) => `${DB_URL}/rooms/${code}-chunks/${rest}.json`;
