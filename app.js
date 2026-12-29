@@ -45,8 +45,18 @@ function readLink() {
   return id;
 }
 
+// أداة يوتيوب الرسمية: يتبدل الفيديو دون إعادة تحميل المشغل كله
+const api = document.createElement('script');
+api.src = 'https://www.youtube.com/iframe_api';
+document.head.append(api);
+let widget, ready;
+
 function play(id) {
-  player.src = `https://www.youtube.com/embed/${id}?rel=0&playsinline=1&autoplay=1`;
+  if (ready) ready.loadVideoById(id);
+  else {
+    player.src = `https://www.youtube.com/embed/${id}?rel=0&playsinline=1&autoplay=1&enablejsapi=1`;
+    if (!widget && window.YT && YT.Player) widget = new YT.Player(player, { events: { onReady: (e) => { ready = e.target; } } });
+  }
   emptyState.hidden = true;
   playerFrame.hidden = false;
   document.querySelector('#player-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -92,6 +102,7 @@ function render() {
   const ids = Object.entries(videos).sort((a, b) => b[1] - a[1])
     .map(([id]) => id).filter((id) => /^[\w-]{11}$/.test(id));
   list.replaceChildren(...ids.map(card));
+  try { localStorage.setItem('focus-list-' + code, JSON.stringify(videos)); } catch {}
   listStatus.textContent = ids.length ? '' : 'No videos yet. Send one from your phone.';
 }
 
@@ -118,6 +129,9 @@ function connect() {
   if (!DB_URL) { listStatus.textContent = 'Setup needed: add your database URL in app.js.'; return; }
   if (!code) { listStatus.textContent = 'Save the same code on all your devices.'; return; }
   listStatus.textContent = 'Loading…';
+  // آخر قائمة محفوظة تظهر فوراً قبل رد الخادم
+  try { videos = JSON.parse(localStorage.getItem('focus-list-' + code)) || {}; } catch {}
+  if (Object.keys(videos).length) render();
   stream = new EventSource(dbPath());
   stream.addEventListener('put', onChange);
   stream.addEventListener('patch', onChange);
@@ -174,7 +188,8 @@ if (sharedId) {
   input.value = `https://youtu.be/${sharedId}`;
   sendBtn.click();
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-
-// علامة ✓ أعلى الصفحة: تعني أن هذا التحديث وصل
-document.querySelector('.tagline').textContent += ' ✓';
+// هذه الخدمة لازمة للأندرويد فقط، وتبطئ فتح الصفحة على ويندوز
+if ('serviceWorker' in navigator) {
+  if (navigator.userAgent.includes('Windows')) navigator.serviceWorker.getRegistrations().then((all) => all.forEach((r) => r.unregister()));
+  else navigator.serviceWorker.register('sw.js').catch(() => {});
+}
